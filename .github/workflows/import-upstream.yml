@@ -19,9 +19,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git clone --depth 1 https://github.com/2dust/v2rayNG.git upstream
-          test -d upstream/V2rayNG
-          rsync -a --delete --exclude='.git' upstream/V2rayNG/ ./
+          upstream_dir="$RUNNER_TEMP/v2rayNG-upstream"
+          git clone --depth 1 https://github.com/2dust/v2rayNG.git "$upstream_dir"
+          test -d "$upstream_dir/V2rayNG"
+          rsync -a --delete --exclude='.git' "$upstream_dir/V2rayNG/" ./
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
