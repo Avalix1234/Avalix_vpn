@@ -36,8 +36,7 @@ jobs:
           set -o pipefail
           "$SDKMANAGER" \
             "platform-tools" \
-            "platforms;android-37" \
-            "build-tools;37.0.0" \
+            "platforms;android-37.1" \
             "ndk;30.0.16248370"
 
       - name: Set up Gradle
