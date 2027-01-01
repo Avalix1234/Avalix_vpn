@@ -43,7 +43,6 @@ fun ParticleSphereView(
         animationSpec = infiniteRepeatable(tween(2400), RepeatMode.Reverse),
         label = "breathing"
     )
-
     val particleColor by animateColorAsState(
         targetValue = if (connected) Color(0xFFBDA9E8) else Color.White,
         animationSpec = tween(durationMillis = 900),
