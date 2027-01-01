@@ -16,7 +16,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberStandardBottomSheetState
@@ -201,7 +200,27 @@ fun MainScreen(
                     color = androidx.compose.ui.graphics.Color(0xFF77777C)
                 )
             },
-            contentWindowInsets = ScaffoldDefaults.contentWindowInsets
+            sheetContent = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
+                ) {
+                    if (groups.isNotEmpty()) {
+                        GroupTabBar(
+                            groups = groups,
+                            selectedTabIndex = groups.indexOfFirst { it.id == uiState.selectedGroupId }
+                                .coerceAtLeast(0),
+                            mainViewModel = mainViewModel,
+                            onTabClick = { index ->
+                                if (index in groups.indices) {
+                                    onAction(MainAction.SelectGroup(groups[index].id))
+                                }
+                            }
+                        )
+                    }
+                }
+            }
         ) { innerPadding ->
             Box(Modifier.fillMaxSize()) {
                 MainConnectionHero(
@@ -215,6 +234,7 @@ fun MainScreen(
                     onToggle = { onAction(MainAction.ToggleService) },
                     onImport = { onAction(MainAction.ImportClipboard) },
                     onSettings = { onNavigate(MainDestination.Settings) },
+                    onOpenServers = { scope.launch { bottomSheetState.expand() } },
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding)
