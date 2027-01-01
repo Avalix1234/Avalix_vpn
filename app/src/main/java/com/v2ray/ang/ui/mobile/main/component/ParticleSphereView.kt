@@ -31,68 +31,60 @@ fun ParticleSphereView(
     val rotation by transition.animateFloat(
         initialValue = 0f,
         targetValue = (2f * PI).toFloat(),
-        animationSpec = infiniteRepeatable(tween(if (connected) 9000 else 18000, easing = LinearEasing)),
+        animationSpec = infiniteRepeatable(
+            tween(if (connected) 10500 else 22000, easing = LinearEasing)
+        ),
         label = "rotation"
     )
     val breathing by transition.animateFloat(
-        initialValue = 0.965f,
-        targetValue = 1.035f,
-        animationSpec = infiniteRepeatable(tween(1900), RepeatMode.Reverse),
+        initialValue = 0.985f,
+        targetValue = 1.015f,
+        animationSpec = infiniteRepeatable(tween(2400), RepeatMode.Reverse),
         label = "breathing"
     )
 
     Canvas(modifier = modifier.size(diameter)) {
-        drawParticleSphere(rotation, if (connected) 1f else 0.68f, breathing)
+        drawParticleSphere(rotation, if (connected) 1f else 0.72f, breathing)
     }
 }
 
+/** Uniform Fibonacci point distribution on a true 3D spherical shell. */
 private fun DrawScope.drawParticleSphere(rotation: Float, brightness: Float, breathing: Float) {
-    // A soft particle torus: the open centre and uneven cloud thickness recreate
-    // the floating vortex in the visual reference rather than a latitude sphere.
-    val pointCount = 2200
+    val pointCount = 1850
     val center = Offset(size.width / 2f, size.height / 2f)
-    val scale = size.minDimension * 0.43f * breathing
+    val radius = size.minDimension * 0.465f * breathing
     val spin = rotation.toDouble()
-    val tilt = -0.34
-    val cosTilt = cos(tilt)
-    val sinTilt = sin(tilt)
+    val goldenAngle = PI * (3.0 - sqrt(5.0))
 
     for (index in 0 until pointCount) {
-        val seed = index.toDouble()
-        val around = seed * 2.399963229728653 + spin * (0.34 + (index % 13) * 0.003)
-        val tube = seed * 1.618033988749895 + sin(seed * 0.071) * 0.34
-        val noiseA = sin(seed * 12.9898) * 0.5 + 0.5
-        val noiseB = sin(seed * 78.233 + 1.7) * 0.5 + 0.5
+        val t = (index + 0.5) / pointCount.toDouble()
+        val y = 1.0 - 2.0 * t
+        val ringRadius = sqrt((1.0 - y * y).coerceAtLeast(0.0))
+        val angle = index * goldenAngle
+        val x0 = cos(angle) * ringRadius
+        val z0 = sin(angle) * ringRadius
 
-        // Concentrate most particles on a thick ring, with wispy outer strands.
-        val majorRadius = 0.47 + (noiseA - 0.5) * 0.055
-        val tubeRadius = 0.105 + noiseB * 0.105
-        val local = majorRadius + tubeRadius * cos(tube)
-        val x0 = local * cos(around)
-        val z0 = local * sin(around)
-        val y0 = tubeRadius * sin(tube) * 0.78 + (noiseA - 0.5) * 0.10
+        // Rotate around the vertical axis; the projected silhouette stays circular.
+        val x3 = x0 * cos(spin) - z0 * sin(spin)
+        val z3 = x0 * sin(spin) + z0 * cos(spin)
+        val depth = ((z3 + 1.0) / 2.0).coerceIn(0.0, 1.0)
+        val perspective = 0.94 + depth * 0.06
+        val x = center.x + (x3 * radius * perspective).toFloat()
+        val yPos = center.y + (y * radius * perspective).toFloat()
 
-        val yTilted = y0 * cosTilt - z0 * sinTilt
-        val zTilted = y0 * sinTilt + z0 * cosTilt
-        val depth = ((zTilted + 0.72) / 1.55).coerceIn(0.0, 1.0)
-        val perspective = 0.91 + depth * 0.17
-        val x = center.x + (x0 * scale * perspective).toFloat()
-        val y = center.y + (yTilted * scale * perspective).toFloat()
-
-        val wispy = (0.62 + noiseA * 0.38).toFloat()
-        val alpha = ((0.055 + depth * 0.43) * wispy * brightness).toFloat()
-            .coerceIn(0.025f, 0.72f)
-        val dotRadius = (0.38f + depth.toFloat() * 0.78f) * (size.minDimension / 300f)
+        val edgeFade = (0.28 + depth * 0.72).toFloat()
+        val alpha = (brightness * edgeFade * 0.78f).coerceIn(0.10f, 0.82f)
+        val dotRadius = (0.62f + depth.toFloat() * 0.55f) * (size.minDimension / 316f)
 
         drawCircle(
-            color = Color.White.copy(alpha = alpha * 0.13f),
-            radius = dotRadius * 3.8f,
-            center = Offset(x, y)
+            color = Color.White.copy(alpha = alpha * 0.10f),
+            radius = dotRadius * 3.0f,
+            center = Offset(x, yPos)
         )
         drawCircle(
             color = Color.White.copy(alpha = alpha),
             radius = dotRadius,
-            center = Offset(x, y)
+            center = Offset(x, yPos)
         )
     }
 }
