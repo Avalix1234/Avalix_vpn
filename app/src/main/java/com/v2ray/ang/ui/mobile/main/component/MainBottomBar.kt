@@ -100,7 +100,7 @@ fun MainConnectionHero(
                     .clip(RoundedCornerShape(18.dp))
                     .clickable(onClick = onOpenServers)
                     .padding(vertical = 7.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.Start
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("◉", color = AkMuted, fontSize = 10.sp)
@@ -121,39 +121,28 @@ fun MainConnectionHero(
                     )
                 }
                 Text(
-                    text = locationLabel.substringAfterLast("·").trim().uppercase()
-                        .ifBlank { "SELECT SERVER" },
+                    text = "Avalix VPN",
                     color = AkText,
                     fontSize = 27.sp,
                     fontWeight = FontWeight.Light,
-                    letterSpacing = 2.4.sp,
+                    letterSpacing = 0.2.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 5.dp)
                 )
             }
             Surface(
-                modifier = Modifier.height(42.dp).clickable(onClick = onImport),
-                shape = RoundedCornerShape(22.dp),
+                modifier = Modifier.size(44.dp).clickable(onClick = onImport),
+                shape = CircleShape,
                 color = Color(0xFF151517),
                 border = androidx.compose.foundation.BorderStroke(1.dp, AkLine)
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
                     Icon(
                         painter = painterResource(R.drawable.ic_add_24dp),
                         contentDescription = "Добавить сервер или подписку",
                         tint = AkText,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        "Avalix VPN",
-                        color = AkText,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(start = 7.dp)
+                        modifier = Modifier.size(19.dp)
                     )
                 }
             }
@@ -268,21 +257,6 @@ private fun MetricItem(label: String, value: String, unit: String) {
                 modifier = Modifier.padding(start = 4.dp, bottom = 3.dp)
             )
         }
-    }
-}
-
-@Composable
-private fun BoxConnectButton(isRunning: Boolean) {
-    androidx.compose.foundation.layout.Box(
-        modifier = Modifier.size(76.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        androidx.compose.foundation.layout.Box(
-            modifier = Modifier
-                .size(11.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(if (isRunning) Color.White else Color(0xFFB8B8BC))
-        )
     }
 }
 
