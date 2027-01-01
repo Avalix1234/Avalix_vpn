@@ -49,6 +49,7 @@ jobs:
           repository: heiher/hev-socks5-tunnel
           ref: 74a76b9eca60f34b72f333f8664d353a0c9adf20
           path: hev-socks5-tunnel
+          submodules: recursive
 
       - name: Build hev native libraries
         run: bash compile-hevtun.sh
