@@ -1,8 +1,5 @@
 package com.v2ray.ang.ui.mobile.main.component
 
-import android.os.Build
-import android.os.VibrationEffect
-import android.os.Vibrator
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -13,9 +10,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,14 +33,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
 import kotlinx.coroutines.delay
-import com.v2ray.ang.ui.mobile.main.MainAction
 
 private val AkText = Color(0xFFF1F1F2)
 private val AkMuted = Color(0xFF85858B)
@@ -63,13 +53,12 @@ fun MainConnectionHero(
     modifier: Modifier = Modifier,
     locationLabel: String = "CHOOSE LOCATION",
     onOpenServers: () -> Unit = {},
-    onImport: (MainAction) -> Unit = {},
-    onSettings: () -> Unit = {},
+    onImport: () -> Unit = {},
     downloadSpeed: String = "—",
     uploadSpeed: String = "—",
     pingValue: String = "—"
 ) {
-    val context = LocalContext.current
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val sphereInteraction = remember { MutableInteractionSource() }
     val spherePressed by sphereInteraction.collectIsPressedAsState()
     val sphereScale by animateFloatAsState(
@@ -78,7 +67,6 @@ fun MainConnectionHero(
         label = "sphere-press-scale"
     )
     var elapsedSeconds by remember { mutableIntStateOf(0) }
-    var showImportMenu by remember { mutableStateOf(false) }
 
     LaunchedEffect(isRunning) {
         if (!isRunning) {
@@ -97,36 +85,59 @@ fun MainConnectionHero(
         elapsedSeconds % 60
     )
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color.Black)
-            .padding(horizontal = 12.dp)
+    Column(
+        modifier = modifier.padding(horizontal = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Spacer(Modifier.height(9.dp))
         Row(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .padding(start = 8.dp, end = 8.dp, top = 42.dp, bottom = 7.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "Avalix VPN",
-                color = AkText,
-                fontSize = 27.sp,
-                fontWeight = FontWeight.Light,
-                letterSpacing = 0.2.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(18.dp))
+                    .clickable(onClick = onOpenServers)
+                    .padding(vertical = 7.dp),
+                horizontalAlignment = Alignment.Start
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("◉", color = AkMuted, fontSize = 10.sp)
+                    Text(
+                        text = locationLabel.uppercase(),
+                        color = AkMuted,
+                        fontSize = 10.sp,
+                        letterSpacing = 1.5.sp,
+                        modifier = Modifier.padding(start = 7.dp),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Icon(
+                        painter = painterResource(R.drawable.ic_chevron_right_24dp),
+                        contentDescription = "Choose location",
+                        tint = AkMuted,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
+                Text(
+                    text = "Avalix VPN",
+                    color = AkText,
+                    fontSize = 27.sp,
+                    fontWeight = FontWeight.Light,
+                    letterSpacing = 0.2.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 5.dp)
+                )
+            }
             Surface(
-                modifier = Modifier.size(44.dp).clickable { showImportMenu = true },
+                modifier = Modifier.size(44.dp).clickable(onClick = onImport),
                 shape = CircleShape,
                 color = Color(0xFF151517),
                 border = androidx.compose.foundation.BorderStroke(1.dp, AkLine)
             ) {
-                Box(contentAlignment = Alignment.Center) {
+                androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
                     Icon(
                         painter = painterResource(R.drawable.ic_add_24dp),
                         contentDescription = "Добавить сервер или подписку",
@@ -135,37 +146,64 @@ fun MainConnectionHero(
                     )
                 }
             }
-            DropdownMenu(
-                expanded = showImportMenu,
-                onDismissRequest = { showImportMenu = false }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 19.dp, start = 10.dp, end = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            MetricItem("DOWNLOAD", downloadSpeed, "Mbps")
+            MetricItem("UPLOAD", uploadSpeed, "Mbps")
+            MetricItem("PING", pingValue, "ms")
+        }
+
+        Surface(
+            modifier = Modifier
+                .padding(top = 20.dp)
+                .clip(RoundedCornerShape(22.dp))
+                .clickable(onClick = onOpenServers),
+            shape = RoundedCornerShape(22.dp),
+            color = Color(0xFF151517),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF303034))
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                ImportMenuContent { action ->
-                    showImportMenu = false
-                    onImport(action)
-                }
-            }
-            Spacer(Modifier.size(10.dp))
-            Surface(
-                modifier = Modifier.size(44.dp).clickable(onClick = onSettings),
-                shape = CircleShape,
-                color = Color(0xFF151517),
-                border = androidx.compose.foundation.BorderStroke(1.dp, AkLine)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_settings_24dp),
-                        contentDescription = "Настройки",
-                        tint = AkText,
-                        modifier = Modifier.size(20.dp)
+                Text("⌖", color = AkMuted, fontSize = 17.sp)
+                Column(modifier = Modifier.padding(start = 10.dp, end = 18.dp)) {
+                    Text(
+                        "ВЫБРАТЬ ЛОКАЦИЮ",
+                        color = AkMuted,
+                        fontSize = 9.sp,
+                        letterSpacing = 1.4.sp
+                    )
+                    Text(
+                        locationLabel,
+                        color = AkText,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 3.dp)
                     )
                 }
+                Icon(
+                    painter = painterResource(R.drawable.ic_chevron_right_24dp),
+                    contentDescription = "Выбрать локацию",
+                    tint = AkMuted,
+                    modifier = Modifier.size(16.dp)
+                )
             }
         }
+
+        Spacer(Modifier.weight(1f, fill = true))
 
         ParticleSphereView(
             connected = isRunning,
             modifier = Modifier
-                .align(Alignment.Center)
                 .size(250.dp)
                 .graphicsLayer {
                     scaleX = sphereScale
@@ -176,44 +214,33 @@ fun MainConnectionHero(
                     interactionSource = sphereInteraction,
                     indication = null
                 ) {
-                    val vibrator = context.getSystemService(Vibrator::class.java)
-                    if (vibrator?.hasVibrator() == true) {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            vibrator.vibrate(VibrationEffect.createOneShot(45L, VibrationEffect.DEFAULT_AMPLITUDE))
-                        } else {
-                            @Suppress("DEPRECATION")
-                            vibrator.vibrate(45L)
-                        }
-                    }
+                    haptics.performHapticFeedback(
+                        androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress
+                    )
                     onToggle()
                 },
             diameter = 250.dp
         )
 
-        Column(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .offset(y = 145.dp)
-                .fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = if (isRunning) timer else displayText.uppercase(),
-                color = AkText,
-                fontSize = 16.sp,
-                letterSpacing = 2.1.sp,
-                fontWeight = FontWeight.Light
-            )
-            Text(
-                text = if (isRunning) subtitle else "TAP TO CONNECT",
-                color = AkMuted,
-                fontSize = 10.sp,
-                letterSpacing = 1.4.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 6.dp)
-            )
-        }
+        Spacer(Modifier.weight(1f, fill = true))
+
+        Text(
+            text = if (isRunning) timer else displayText.uppercase(),
+            color = AkText,
+            fontSize = 16.sp,
+            letterSpacing = 2.1.sp,
+            fontWeight = FontWeight.Light,
+            modifier = Modifier.padding(top = 13.dp)
+        )
+        Text(
+            text = if (isRunning) subtitle else "TAP TO CONNECT",
+            color = AkMuted,
+            fontSize = 10.sp,
+            letterSpacing = 1.4.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 6.dp, bottom = 10.dp)
+        )
     }
 }
 
