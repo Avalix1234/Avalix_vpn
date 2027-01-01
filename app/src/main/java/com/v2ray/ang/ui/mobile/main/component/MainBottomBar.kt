@@ -106,20 +106,9 @@ fun MainBottomBar(
         )
         ControlRow(
             icon = R.drawable.ic_routing_24dp,
-            title = "Маршрутизация",
-            subtitle = "Режим прокси и правила трафика",
+            title = "Маршрутизация и приложения",
+            subtitle = "Режим прокси и раздельный туннель",
             onClick = { onNavigate(MainDestination.Routing) }
-        )
-        androidx.compose.material3.HorizontalDivider(
-            color = AkDivider,
-            thickness = 1.dp,
-            modifier = Modifier.padding(start = 48.dp)
-        )
-        ControlRow(
-            icon = R.drawable.ic_per_apps_24dp,
-            title = "Прокси для приложений",
-            subtitle = "Раздельное туннелирование",
-            onClick = { onNavigate(MainDestination.PerAppProxy) }
         )
         androidx.compose.material3.HorizontalDivider(
             color = AkDivider,
