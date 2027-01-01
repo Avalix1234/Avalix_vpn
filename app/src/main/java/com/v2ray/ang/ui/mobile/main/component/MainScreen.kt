@@ -210,6 +210,9 @@ fun MainScreen(
                             "Нажмите на сферу, чтобы подключиться"
                         },
                         onToggle = { onAction(MainAction.ToggleService) },
+                        locationLabel = groups.firstOrNull { it.id == uiState.selectedGroupId }?.remarks
+                            ?.takeIf { it.isNotBlank() } ?: "CHOOSE LOCATION",
+                        onOpenServers = { showServerSheet = true },
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()
