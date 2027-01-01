@@ -10,6 +10,9 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -86,15 +89,17 @@ fun MainConnectionHero(
         elapsedSeconds % 60
     )
 
-    Column(
-        modifier = modifier.padding(horizontal = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .padding(horizontal = 12.dp)
     ) {
-        Spacer(Modifier.height(9.dp))
         Row(
             modifier = Modifier
+                .align(Alignment.TopCenter)
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 7.dp),
+                .padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 7.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -113,7 +118,7 @@ fun MainConnectionHero(
                 color = Color(0xFF151517),
                 border = androidx.compose.foundation.BorderStroke(1.dp, AkLine)
             ) {
-                androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+                Box(contentAlignment = Alignment.Center) {
                     Icon(
                         painter = painterResource(R.drawable.ic_add_24dp),
                         contentDescription = "Добавить сервер или подписку",
@@ -129,7 +134,7 @@ fun MainConnectionHero(
                 color = Color(0xFF151517),
                 border = androidx.compose.foundation.BorderStroke(1.dp, AkLine)
             ) {
-                androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+                Box(contentAlignment = Alignment.Center) {
                     Icon(
                         painter = painterResource(R.drawable.ic_settings_24dp),
                         contentDescription = "Настройки",
@@ -140,11 +145,10 @@ fun MainConnectionHero(
             }
         }
 
-        Spacer(Modifier.weight(1f, fill = true))
-
         ParticleSphereView(
             connected = isRunning,
             modifier = Modifier
+                .align(Alignment.Center)
                 .size(250.dp)
                 .graphicsLayer {
                     scaleX = sphereScale
@@ -163,25 +167,30 @@ fun MainConnectionHero(
             diameter = 250.dp
         )
 
-        Spacer(Modifier.weight(1f, fill = true))
-
-        Text(
-            text = if (isRunning) timer else displayText.uppercase(),
-            color = AkText,
-            fontSize = 16.sp,
-            letterSpacing = 2.1.sp,
-            fontWeight = FontWeight.Light,
-            modifier = Modifier.padding(top = 13.dp)
-        )
-        Text(
-            text = if (isRunning) subtitle else "TAP TO CONNECT",
-            color = AkMuted,
-            fontSize = 10.sp,
-            letterSpacing = 1.4.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 6.dp, bottom = 10.dp)
-        )
+        Column(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .offset(y = 145.dp)
+                .fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = if (isRunning) timer else displayText.uppercase(),
+                color = AkText,
+                fontSize = 16.sp,
+                letterSpacing = 2.1.sp,
+                fontWeight = FontWeight.Light
+            )
+            Text(
+                text = if (isRunning) subtitle else "TAP TO CONNECT",
+                color = AkMuted,
+                fontSize = 10.sp,
+                letterSpacing = 1.4.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 6.dp)
+            )
+        }
     }
 }
 
