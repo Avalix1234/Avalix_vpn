@@ -43,13 +43,13 @@ fun ParticleSphereView(
         animationSpec = infiniteRepeatable(tween(2400), RepeatMode.Reverse),
         label = "breathing"
     )
-    val particleColor by animateColorAsState(
-        targetValue = if (connected) Color(0xFFBDA9E8) else Color.White,
-        animationSpec = tween(durationMillis = 900),
-        label = "sphere-connection-color"
-    )
 
     Canvas(modifier = modifier.size(diameter)) {
+        val particleColor by animateColorAsState(
+            targetValue = if (connected) Color(0xFFBDA9E8) else Color.White,
+            animationSpec = tween(durationMillis = 900),
+            label = "sphere-connection-color"
+        )
         val brightness = if (connected) 0.46f else 0.40f
         drawParticleSphere(rotation, brightness, breathing, particleColor)
     }
