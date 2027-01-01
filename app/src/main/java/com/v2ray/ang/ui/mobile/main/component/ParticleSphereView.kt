@@ -1,5 +1,6 @@
 package com.v2ray.ang.ui.mobile.main.component
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -13,7 +14,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -45,8 +45,12 @@ fun ParticleSphereView(
     )
 
     Canvas(modifier = modifier.size(diameter)) {
-        val particleColor = if (connected) Color(0xFFBDA9E8) else Color.White
-        val brightness = if (connected) 0.48f else 0.40f
+        val particleColor by animateColorAsState(
+            targetValue = if (connected) Color(0xFFBDA9E8) else Color.White,
+            animationSpec = tween(durationMillis = 900),
+            label = "sphere-connection-color"
+        )
+        val brightness = if (connected) 0.46f else 0.40f
         drawParticleSphere(rotation, brightness, breathing, particleColor)
     }
 }
