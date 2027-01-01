@@ -16,7 +16,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberStandardBottomSheetState
@@ -271,7 +270,6 @@ fun MainScreen(
                     color = androidx.compose.ui.graphics.Color(0xFF77777C)
                 )
             },
-            contentWindowInsets = ScaffoldDefaults.contentWindowInsets
         ) { innerPadding ->
             Box(Modifier.fillMaxSize()) {
                 MainConnectionHero(
