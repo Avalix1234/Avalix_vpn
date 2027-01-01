@@ -1,6 +1,7 @@
 package com.v2ray.ang.ui.mobile.main.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,8 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -30,9 +29,9 @@ import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
 import com.v2ray.ang.ui.mobile.main.MainAction
 
-private val AkCard = Color(0xF0141416)
-private val AkDivider = Color(0xFF262629)
-private val AkSecondary = Color(0xFF8E8E93)
+private val AkPanel = Color(0xE8171719)
+private val AkBorder = Color(0xFF29292D)
+private val AkMuted = Color(0xFF85858B)
 
 @Composable
 fun MainConnectionHero(
@@ -42,7 +41,7 @@ fun MainConnectionHero(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val haptics = LocalHapticFeedback.current
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -51,31 +50,31 @@ fun MainConnectionHero(
         ParticleSphereView(
             connected = isRunning,
             modifier = Modifier
-                .size(244.dp)
+                .size(292.dp)
                 .clip(CircleShape)
                 .clickable {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    haptics.performHapticFeedback(
+                        androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress
+                    )
                     onToggle()
                 },
-            diameter = 244.dp
+            diameter = 292.dp
         )
         Text(
             text = displayText,
-            color = Color(0xFFE7E7EA),
-            fontSize = 20.sp,
+            color = Color(0xFFF0F0F2),
+            fontSize = 19.sp,
             fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(top = 12.dp)
+            modifier = Modifier.padding(top = 18.dp)
         )
-        if (subtitle.isNotBlank()) {
-            Text(
-                text = subtitle,
-                color = AkSecondary,
-                fontSize = 13.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 6.dp, start = 28.dp, end = 28.dp)
-            )
-        }
+        Text(
+            text = if (isRunning) subtitle else "Swipe card to connect",
+            color = AkMuted,
+            fontSize = 12.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 8.dp, start = 28.dp, end = 28.dp)
+        )
     }
 }
 
@@ -87,83 +86,129 @@ fun MainBottomBar(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
-            .background(AkCard)
-            .padding(horizontal = 18.dp, vertical = 7.dp)
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        ControlRow(
-            icon = R.drawable.ic_subscriptions_24dp,
-            title = "Сервер / Подписка",
-            subtitle = serverLabel,
-            onClick = onOpenServers
-        )
-        androidx.compose.material3.HorizontalDivider(
-            color = AkDivider,
-            thickness = 1.dp,
-            modifier = Modifier.padding(start = 48.dp)
-        )
-        ControlRow(
-            icon = R.drawable.ic_routing_24dp,
-            title = "Маршрутизация и приложения",
-            subtitle = "Режим прокси и раздельный туннель",
-            onClick = { onNavigate(MainDestination.Routing) }
-        )
-        androidx.compose.material3.HorizontalDivider(
-            color = AkDivider,
-            thickness = 1.dp,
-            modifier = Modifier.padding(start = 48.dp)
-        )
-        ControlRow(
-            icon = R.drawable.ic_settings_24dp,
-            title = "Настройки",
-            subtitle = "Параметры клиента",
-            onClick = { onNavigate(MainDestination.Settings) }
-        )
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp)
+                .clickable(onClick = onOpenServers),
+            shape = RoundedCornerShape(22.dp),
+            color = AkPanel,
+            border = androidx.compose.foundation.BorderStroke(1.dp, AkBorder)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 17.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    modifier = Modifier.size(42.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    color = Color(0xFF242427)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_subscriptions_24dp),
+                        contentDescription = null,
+                        tint = Color(0xFFE9E9EB),
+                        modifier = Modifier.padding(10.dp)
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 14.dp)
+                ) {
+                    Text(
+                        text = serverLabel.takeIf { it.isNotBlank() } ?: "Choose location",
+                        color = Color(0xFFF4F4F5),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(5.dp))
+                    Text(
+                        text = "SERVER LOCATION  ·  TAP TO CHANGE",
+                        color = AkMuted,
+                        fontSize = 9.sp,
+                        letterSpacing = 1.1.sp,
+                        maxLines = 1
+                    )
+                }
+                Icon(
+                    painter = painterResource(R.drawable.ic_chevron_right_24dp),
+                    contentDescription = "Choose server",
+                    tint = AkMuted,
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+        }
+
+        Spacer(Modifier.height(14.dp))
+
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 72.dp),
+            shape = CircleShape,
+            color = Color(0xE8202022),
+            border = androidx.compose.foundation.BorderStroke(1.dp, AkBorder)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                DockItem(
+                    icon = R.drawable.ic_subscriptions_24dp,
+                    label = "Servers",
+                    selected = true,
+                    onClick = onOpenServers
+                )
+                DockItem(
+                    icon = R.drawable.ic_routing_24dp,
+                    label = "Network",
+                    selected = false,
+                    onClick = { onNavigate(MainDestination.Routing) }
+                )
+                DockItem(
+                    icon = R.drawable.ic_settings_24dp,
+                    label = "Settings",
+                    selected = false,
+                    onClick = { onNavigate(MainDestination.Settings) }
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun ControlRow(
+private fun DockItem(
     icon: Int,
-    title: String,
-    subtitle: String,
+    label: String,
+    selected: Boolean,
     onClick: () -> Unit
 ) {
-    Row(
+    Column(
         modifier = Modifier
-            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = 13.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 12.dp, vertical = 3.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Surface(
-            modifier = Modifier.size(34.dp),
-            shape = RoundedCornerShape(11.dp),
-            color = Color(0xFF202022)
-        ) {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = null,
-                tint = Color(0xFFE6E6E8),
-                modifier = Modifier.padding(8.dp)
-            )
-        }
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 13.dp)
-        ) {
-            Text(title, color = Color(0xFFF4F4F5), fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            Spacer(Modifier.height(3.dp))
-            Text(subtitle, color = AkSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
         Icon(
-            painter = painterResource(R.drawable.ic_chevron_right_24dp),
-            contentDescription = null,
-            tint = AkSecondary,
-            modifier = Modifier.size(19.dp)
+            painter = painterResource(icon),
+            contentDescription = label,
+            tint = if (selected) Color.White else AkMuted,
+            modifier = Modifier.size(18.dp)
+        )
+        Spacer(Modifier.height(3.dp))
+        Text(
+            text = label,
+            color = if (selected) Color.White else AkMuted,
+            fontSize = 9.sp,
+            fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal
         )
     }
 }
