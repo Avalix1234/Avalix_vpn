@@ -53,7 +53,10 @@ fun MainConnectionHero(
     modifier: Modifier = Modifier,
     locationLabel: String = "CHOOSE LOCATION",
     onOpenServers: () -> Unit = {},
-    onImport: () -> Unit = {}
+    onImport: () -> Unit = {},
+    downloadSpeed: String = "—",
+    uploadSpeed: String = "—",
+    pingValue: String = "—"
 ) {
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val sphereInteraction = remember { MutableInteractionSource() }
@@ -130,17 +133,27 @@ fun MainConnectionHero(
                 )
             }
             Surface(
-                modifier = Modifier.size(42.dp).clickable(onClick = onImport),
-                shape = CircleShape,
+                modifier = Modifier.height(42.dp).clickable(onClick = onImport),
+                shape = RoundedCornerShape(22.dp),
                 color = Color(0xFF151517),
                 border = androidx.compose.foundation.BorderStroke(1.dp, AkLine)
             ) {
-                androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_add_24dp),
-                        contentDescription = "Import subscription or key",
+                        contentDescription = "Добавить сервер или подписку",
                         tint = AkText,
-                        modifier = Modifier.size(19.dp)
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        "Avalix VPN",
+                        color = AkText,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(start = 7.dp)
                     )
                 }
             }
@@ -152,9 +165,9 @@ fun MainConnectionHero(
                 .padding(top = 19.dp, start = 10.dp, end = 10.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            MetricItem("DOWNLOAD", "—", "Mbps")
-            MetricItem("UPLOAD", "—", "Mbps")
-            MetricItem("PING", "—", "ms")
+            MetricItem("DOWNLOAD", downloadSpeed, "Mbps")
+            MetricItem("UPLOAD", uploadSpeed, "Mbps")
+            MetricItem("PING", pingValue, "ms")
         }
 
         Surface(
