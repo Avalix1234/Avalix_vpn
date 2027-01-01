@@ -1,6 +1,12 @@
 package com.v2ray.ang.ui.mobile.main.component
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,6 +56,13 @@ fun MainConnectionHero(
     onImport: () -> Unit = {}
 ) {
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val sphereInteraction = remember { MutableInteractionSource() }
+    val spherePressed by sphereInteraction.collectIsPressedAsState()
+    val sphereScale by animateFloatAsState(
+        targetValue = if (spherePressed) 0.94f else 1f,
+        animationSpec = tween(durationMillis = 170, easing = FastOutSlowInEasing),
+        label = "sphere-press-scale"
+    )
     var elapsedSeconds by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(isRunning) {
@@ -190,8 +203,15 @@ fun MainConnectionHero(
             connected = isRunning,
             modifier = Modifier
                 .size(250.dp)
+                .graphicsLayer {
+                    scaleX = sphereScale
+                    scaleY = sphereScale
+                }
                 .clip(CircleShape)
-                .clickable {
+                .clickable(
+                    interactionSource = sphereInteraction,
+                    indication = null
+                ) {
                     haptics.performHapticFeedback(
                         androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress
                     )
@@ -202,21 +222,6 @@ fun MainConnectionHero(
 
         Spacer(Modifier.weight(1f, fill = true))
 
-        Surface(
-            modifier = Modifier
-                .size(76.dp)
-                .clickable {
-                    haptics.performHapticFeedback(
-                        androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress
-                    )
-                    onToggle()
-                },
-            shape = CircleShape,
-            color = Color(0xFF090909),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF38383C))
-        ) {
-            BoxConnectButton(isRunning)
-        }
         Text(
             text = if (isRunning) timer else displayText.uppercase(),
             color = AkText,
