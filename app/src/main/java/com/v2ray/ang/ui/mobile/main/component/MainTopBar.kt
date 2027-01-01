@@ -1,6 +1,5 @@
 package com.v2ray.ang.ui.mobile.main.component
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -52,9 +51,7 @@ fun MainTopBar(
     onMoreMenuAction: (MainMoreMenuAction) -> Unit
 ) {
     var showImportMenu by remember { mutableStateOf(false) }
-    var showMenu by remember { mutableStateOf(false) }
     val importMenuScrollState = rememberScrollState()
-    val moreMenuScrollState = rememberScrollState()
     val maxMenuHeight = LocalConfiguration.current.screenHeightDp.dp - 48.dp
 
     if (showSearch) {
@@ -97,8 +94,8 @@ fun MainTopBar(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF161616))
-                    .border(1.dp, Color(0xFF262626), CircleShape)
+                    .background(Color(0xFF202022))
+                    .border(1.dp, Color(0xFF303034), CircleShape)
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_settings_24dp),
@@ -106,33 +103,15 @@ fun MainTopBar(
                     tint = Color.White
                 )
             }
-
             Spacer(Modifier.weight(1f))
-            Image(
-                painter = painterResource(R.drawable.ak_logo),
-                contentDescription = "AK",
-                modifier = Modifier.size(width = 76.dp, height = 46.dp)
-            )
-            Spacer(Modifier.weight(1f))
-
-            IconButton(
-                onClick = { onSearchToggle(true) },
-                modifier = Modifier.size(40.dp)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_search_24dp),
-                    contentDescription = stringResource(R.string.acc_search),
-                    tint = Color(0xFFB0B0B5)
-                )
-            }
             Box {
                 IconButton(
                     onClick = { showImportMenu = true },
                     modifier = Modifier
                         .size(44.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF161616))
-                        .border(1.dp, Color(0xFF262626), CircleShape)
+                        .background(Color(0xFF202022))
+                        .border(1.dp, Color(0xFF303034), CircleShape)
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_add_24dp),
@@ -144,40 +123,21 @@ fun MainTopBar(
                     expanded = showImportMenu,
                     onDismissRequest = { showImportMenu = false },
                     scrollState = importMenuScrollState,
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = Color(0xFF1A1A1C),
                     modifier = Modifier
                         .heightIn(max = maxMenuHeight)
                         .verticalScrollbar(importMenuScrollState)
                 ) {
-                    ImportMenuContent(
-                        onAction = { action ->
-                            showImportMenu = false
-                            onAction(action)
-                        }
+                    ImportMenuContent { action ->
+                        showImportMenu = false
+                        onAction(action)
+                    }
+                    androidx.compose.material3.HorizontalDivider(
+                        color = Color(0xFF303034),
+                        modifier = Modifier.padding(horizontal = 10.dp)
                     )
-                }
-            }
-
-            Spacer(Modifier.width(2.dp))
-            Box {
-                IconButton(onClick = { showMenu = true }, modifier = Modifier.size(40.dp)) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_more_vert_24dp),
-                        contentDescription = stringResource(R.string.acc_more),
-                        tint = Color(0xFFB0B0B5)
-                    )
-                }
-                DropdownMenu(
-                    expanded = showMenu,
-                    onDismissRequest = { showMenu = false },
-                    scrollState = moreMenuScrollState,
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier
-                        .heightIn(max = maxMenuHeight)
-                        .verticalScrollbar(moreMenuScrollState)
-                ) {
                     MoreMenuContent { action ->
-                        showMenu = false
+                        showImportMenu = false
                         onMoreMenuAction(action)
                     }
                 }
