@@ -287,7 +287,7 @@ fun MainScreen(
                         .fillMaxSize()
                         .padding(innerPadding)
                         .padding(horizontal = 18.dp, vertical = 8.dp)
-                        .padding(bottom = 206.dp)
+                        .padding(bottom = 174.dp)
                 )
             }
         }
