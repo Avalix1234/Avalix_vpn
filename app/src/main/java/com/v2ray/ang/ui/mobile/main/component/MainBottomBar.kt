@@ -54,6 +54,7 @@ fun MainConnectionHero(
     locationLabel: String = "CHOOSE LOCATION",
     onOpenServers: () -> Unit = {},
     onImport: () -> Unit = {},
+    onSettings: () -> Unit = {},
     downloadSpeed: String = "—",
     uploadSpeed: String = "—",
     pingValue: String = "—"
@@ -132,7 +133,18 @@ fun MainConnectionHero(
                 )
             }
             Surface(
-                modifier = Modifier.size(44.dp).clickable(onClick = onImport),
+                modifier = Modifier.size(42.dp).clickable(onClick = onSettings),
+                shape = CircleShape,
+                color = Color(0xFF151517),
+                border = androidx.compose.foundation.BorderStroke(1.dp, AkLine)
+            ) {
+                androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+                    Text("⚙", color = AkText, fontSize = 20.sp)
+                }
+            }
+            Spacer(Modifier.size(8.dp))
+            Surface(
+                modifier = Modifier.size(42.dp).clickable(onClick = onImport),
                 shape = CircleShape,
                 color = Color(0xFF151517),
                 border = androidx.compose.foundation.BorderStroke(1.dp, AkLine)
