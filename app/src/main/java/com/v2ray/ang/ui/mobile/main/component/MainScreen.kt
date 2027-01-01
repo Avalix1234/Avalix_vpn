@@ -1,5 +1,6 @@
 package com.v2ray.ang.ui.mobile.main.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -263,6 +264,7 @@ fun MainScreen(
             },
             sheetPeekHeight = 226.dp,
             sheetSwipeEnabled = true,
+            containerColor = androidx.compose.ui.graphics.Color.Black,
             sheetContainerColor = androidx.compose.ui.graphics.Color(0xFF141416),
             sheetContentColor = androidx.compose.ui.graphics.Color(0xFFF4F4F5),
             sheetDragHandle = {
@@ -271,7 +273,7 @@ fun MainScreen(
                 )
             },
         ) { innerPadding ->
-            Box(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black)) {
                 MainConnectionHero(
                     displayText = displayText,
                     isRunning = isRunning,
@@ -287,7 +289,6 @@ fun MainScreen(
                         .fillMaxSize()
                         .padding(innerPadding)
                         .padding(horizontal = 18.dp, vertical = 8.dp)
-                        .padding(bottom = 174.dp)
                 )
             }
         }
