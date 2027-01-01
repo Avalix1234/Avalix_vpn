@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
 import kotlinx.coroutines.delay
+import com.v2ray.ang.ui.mobile.main.MainAction
 
 private val AkText = Color(0xFFF1F1F2)
 private val AkMuted = Color(0xFF85858B)
@@ -56,7 +58,7 @@ fun MainConnectionHero(
     modifier: Modifier = Modifier,
     locationLabel: String = "CHOOSE LOCATION",
     onOpenServers: () -> Unit = {},
-    onImport: () -> Unit = {},
+    onImport: (MainAction) -> Unit = {},
     onSettings: () -> Unit = {},
     downloadSpeed: String = "—",
     uploadSpeed: String = "—",
@@ -71,6 +73,7 @@ fun MainConnectionHero(
         label = "sphere-press-scale"
     )
     var elapsedSeconds by remember { mutableIntStateOf(0) }
+    var showImportMenu by remember { mutableStateOf(false) }
 
     LaunchedEffect(isRunning) {
         if (!isRunning) {
@@ -99,7 +102,7 @@ fun MainConnectionHero(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
-                .padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 7.dp),
+                .padding(start = 8.dp, end = 8.dp, top = 42.dp, bottom = 7.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -113,7 +116,7 @@ fun MainConnectionHero(
                 modifier = Modifier.weight(1f)
             )
             Surface(
-                modifier = Modifier.size(44.dp).clickable(onClick = onImport),
+                modifier = Modifier.size(44.dp).clickable { showImportMenu = true },
                 shape = CircleShape,
                 color = Color(0xFF151517),
                 border = androidx.compose.foundation.BorderStroke(1.dp, AkLine)
@@ -125,6 +128,15 @@ fun MainConnectionHero(
                         tint = AkText,
                         modifier = Modifier.size(19.dp)
                     )
+                }
+            }
+            DropdownMenu(
+                expanded = showImportMenu,
+                onDismissRequest = { showImportMenu = false }
+            ) {
+                ImportMenuContent { action ->
+                    showImportMenu = false
+                    onImport(action)
                 }
             }
             Spacer(Modifier.size(10.dp))
