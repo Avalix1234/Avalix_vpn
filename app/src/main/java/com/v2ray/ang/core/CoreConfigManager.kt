@@ -99,6 +99,7 @@ object CoreConfigManager {
         val result = ConfigResult(true, configContext.guid, raw)
 
         val json = JsonUtil.parseString(raw)?.takeIf { it.isJsonObject }?.asJsonObject ?: return result
+        migrateLegacyVlessOutbounds(json)
 
         // Inject or remove traffic statistics configuration based on user preference
         if (MmkvManager.decodeSettingsBool(AppConfig.PREF_SPEED_ENABLED) == true) {
@@ -1154,6 +1155,56 @@ object CoreConfigManager {
         dns.hosts = newHosts
     }
 
+
+    /**
+     * Xray removed the legacy VLESS settings.vnext shape in favor of flat settings.
+     * Upgrade imported full configs and custom outbound profiles before handing them
+     * to the current core. Normal vless:// profiles are already built in the flat form.
+     */
+    private fun migrateLegacyVlessOutbounds(config: JsonObject) {
+        val outbounds = config.get("outbounds")
+            ?.takeIf { it.isJsonArray }
+            ?.asJsonArray ?: return
+        outbounds.forEach { element ->
+            if (element.isJsonObject) migrateLegacyVlessOutbound(element.asJsonObject)
+        }
+    }
+
+    private fun migrateLegacyVlessOutbound(outbound: JsonObject) {
+        val protocol = outbound.get("protocol")
+            ?.takeIf { it.isJsonPrimitive }
+            ?.asString
+            ?.lowercase()
+        if (protocol != "vless") return
+
+        val settings = outbound.get("settings")
+            ?.takeIf { it.isJsonObject }
+            ?.asJsonObject ?: return
+        val vnext = settings.get("vnext")
+            ?.takeIf { it.isJsonArray }
+            ?.asJsonArray ?: return
+        val server = vnext.firstOrNull()
+            ?.takeIf { it.isJsonObject }
+            ?.asJsonObject ?: return
+        val user = server.get("users")
+            ?.takeIf { it.isJsonArray }
+            ?.asJsonArray
+            ?.firstOrNull()
+            ?.takeIf { it.isJsonObject }
+            ?.asJsonObject
+
+        server.get("address")?.let { if (!settings.has("address")) settings.add("address", it.deepCopy()) }
+        server.get("port")?.let { if (!settings.has("port")) settings.add("port", it.deepCopy()) }
+        user?.let { legacyUser ->
+            listOf("id", "encryption", "flow", "level", "email").forEach { key ->
+                legacyUser.get(key)?.let { value ->
+                    if (!settings.has(key)) settings.add(key, value.deepCopy())
+                }
+            }
+        }
+        settings.remove("vnext")
+    }
+
     /**
      * Convert one profile object into one outbound object.
      */
@@ -1161,11 +1212,15 @@ object CoreConfigManager {
         entry: ProfileEntry,
     ): V2rayConfig.OutboundBean? {
         if (entry.profile.configType == EConfigType.CUSTOM_OUTBOUND) {
-            MmkvManager.decodeServerRaw(entry.guid)?.let {
-                return JsonUtil.fromJsonSafe(it, V2rayConfig.OutboundBean::class.java)
-            }
-            return null
-
+            val raw = MmkvManager.decodeServerRaw(entry.guid) ?: return null
+            val outboundJson = JsonUtil.parseString(raw)
+                ?.takeIf { it.isJsonObject }
+                ?.asJsonObject ?: return null
+            migrateLegacyVlessOutbound(outboundJson)
+            return JsonUtil.fromJsonSafe(
+                JsonUtil.toJson(outboundJson),
+                V2rayConfig.OutboundBean::class.java
+            )
         }
         return CoreOutboundBuilder.convert(entry.profile)
     }
