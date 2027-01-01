@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -110,6 +111,16 @@ fun MainTopBar(
             )
             Spacer(Modifier.weight(1f))
 
+            IconButton(
+                onClick = { onSearchToggle(true) },
+                modifier = Modifier.size(40.dp)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_search_24dp),
+                    contentDescription = stringResource(R.string.acc_search),
+                    tint = Color(0xFFB0B0B5)
+                )
+            }
             Box {
                 IconButton(
                     onClick = { showImportMenu = true },
@@ -131,7 +142,7 @@ fun MainTopBar(
                     scrollState = importMenuScrollState,
                     containerColor = MaterialTheme.colorScheme.surface,
                     modifier = Modifier
-                        .height(androidx.compose.ui.unit.Dp.Unspecified)
+                        .heightIn(max = maxMenuHeight)
                         .verticalScrollbar(importMenuScrollState)
                 ) {
                     ImportMenuContent(
@@ -158,6 +169,7 @@ fun MainTopBar(
                     scrollState = moreMenuScrollState,
                     containerColor = MaterialTheme.colorScheme.surface,
                     modifier = Modifier
+                        .heightIn(max = maxMenuHeight)
                         .verticalScrollbar(moreMenuScrollState)
                 ) {
                     MoreMenuContent { action ->
