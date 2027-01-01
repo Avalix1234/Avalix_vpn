@@ -46,7 +46,8 @@ fun MainConnectionHero(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
     locationLabel: String = "CHOOSE LOCATION",
-    onOpenServers: () -> Unit = {}
+    onOpenServers: () -> Unit = {},
+    onImport: () -> Unit = {}
 ) {
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     var elapsedSeconds by remember { mutableIntStateOf(0) }
@@ -73,43 +74,63 @@ fun MainConnectionHero(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(Modifier.height(9.dp))
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
-                .clickable(onClick = onOpenServers)
-                .padding(horizontal = 8.dp, vertical = 7.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("◉", color = AkMuted, fontSize = 10.sp)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(18.dp))
+                    .clickable(onClick = onOpenServers)
+                    .padding(vertical = 7.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("◉", color = AkMuted, fontSize = 10.sp)
+                    Text(
+                        text = locationLabel.uppercase(),
+                        color = AkMuted,
+                        fontSize = 10.sp,
+                        letterSpacing = 1.5.sp,
+                        modifier = Modifier.padding(start = 7.dp),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Icon(
+                        painter = painterResource(R.drawable.ic_chevron_right_24dp),
+                        contentDescription = "Choose location",
+                        tint = AkMuted,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
                 Text(
-                    text = locationLabel.uppercase(),
-                    color = AkMuted,
-                    fontSize = 10.sp,
-                    letterSpacing = 1.5.sp,
-                    modifier = Modifier.padding(start = 7.dp),
+                    text = locationLabel.substringAfterLast("·").trim().uppercase()
+                        .ifBlank { "SELECT SERVER" },
+                    color = AkText,
+                    fontSize = 27.sp,
+                    fontWeight = FontWeight.Light,
+                    letterSpacing = 2.4.sp,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Icon(
-                    painter = painterResource(R.drawable.ic_chevron_right_24dp),
-                    contentDescription = "Choose location",
-                    tint = AkMuted,
-                    modifier = Modifier.size(14.dp)
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 5.dp)
                 )
             }
-            Text(
-                text = locationLabel.substringAfterLast("·").trim().uppercase()
-                    .ifBlank { "SELECT SERVER" },
-                color = AkText,
-                fontSize = 27.sp,
-                fontWeight = FontWeight.Light,
-                letterSpacing = 2.4.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 5.dp)
-            )
+            Surface(
+                modifier = Modifier.size(42.dp).clickable(onClick = onImport),
+                shape = CircleShape,
+                color = Color(0xFF151517),
+                border = androidx.compose.foundation.BorderStroke(1.dp, AkLine)
+            ) {
+                androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_add_24dp),
+                        contentDescription = "Import subscription or key",
+                        tint = AkText,
+                        modifier = Modifier.size(19.dp)
+                    )
+                }
+            }
         }
 
         Row(
