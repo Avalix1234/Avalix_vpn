@@ -32,7 +32,7 @@ fun ParticleSphereView(
         initialValue = 0f,
         targetValue = (2f * PI).toFloat(),
         animationSpec = infiniteRepeatable(
-            tween(if (connected) 10500 else 22000, easing = LinearEasing)
+            tween(if (connected) 52000 else 68000, easing = LinearEasing)
         ),
         label = "rotation"
     )
@@ -44,7 +44,7 @@ fun ParticleSphereView(
     )
 
     Canvas(modifier = modifier.size(diameter)) {
-        drawParticleSphere(rotation, if (connected) 1f else 0.72f, breathing)
+        drawParticleSphere(rotation, if (connected) 0.52f else 0.40f, breathing)
     }
 }
 
@@ -73,12 +73,12 @@ private fun DrawScope.drawParticleSphere(rotation: Float, brightness: Float, bre
         val yPos = center.y + (y * radius * perspective).toFloat()
 
         val edgeFade = (0.28 + depth * 0.72).toFloat()
-        val alpha = (brightness * edgeFade * 0.78f).coerceIn(0.10f, 0.82f)
-        val dotRadius = (0.62f + depth.toFloat() * 0.55f) * (size.minDimension / 316f)
+        val alpha = (brightness * edgeFade * 0.62f).coerceIn(0.035f, 0.34f)
+        val dotRadius = (0.58f + depth.toFloat() * 0.38f) * (size.minDimension / 316f)
 
         drawCircle(
-            color = Color.White.copy(alpha = alpha * 0.10f),
-            radius = dotRadius * 3.0f,
+            color = Color.White.copy(alpha = alpha * 0.045f),
+            radius = dotRadius * 2.2f,
             center = Offset(x, yPos)
         )
         drawCircle(
