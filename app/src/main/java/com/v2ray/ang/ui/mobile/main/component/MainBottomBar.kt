@@ -54,6 +54,7 @@ fun MainConnectionHero(
     locationLabel: String = "CHOOSE LOCATION",
     onOpenServers: () -> Unit = {},
     onImport: () -> Unit = {},
+    onSettings: () -> Unit = {},
     downloadSpeed: String = "—",
     uploadSpeed: String = "—",
     pingValue: String = "—"
@@ -91,46 +92,21 @@ fun MainConnectionHero(
     ) {
         Spacer(Modifier.height(9.dp))
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(18.dp))
-                    .clickable(onClick = onOpenServers)
-                    .padding(vertical = 7.dp),
-                horizontalAlignment = Alignment.Start
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("◉", color = AkMuted, fontSize = 10.sp)
-                    Text(
-                        text = locationLabel.uppercase(),
-                        color = AkMuted,
-                        fontSize = 10.sp,
-                        letterSpacing = 1.5.sp,
-                        modifier = Modifier.padding(start = 7.dp),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Icon(
-                        painter = painterResource(R.drawable.ic_chevron_right_24dp),
-                        contentDescription = "Choose location",
-                        tint = AkMuted,
-                        modifier = Modifier.size(14.dp)
-                    )
-                }
-                Text(
-                    text = "Avalix VPN",
-                    color = AkText,
-                    fontSize = 27.sp,
-                    fontWeight = FontWeight.Light,
-                    letterSpacing = 0.2.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 5.dp)
-                )
-            }
+            Text(
+                text = "Avalix VPN",
+                color = AkText,
+                fontSize = 27.sp,
+                fontWeight = FontWeight.Light,
+                letterSpacing = 0.2.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
             Surface(
                 modifier = Modifier.size(44.dp).clickable(onClick = onImport),
                 shape = CircleShape,
@@ -146,56 +122,21 @@ fun MainConnectionHero(
                     )
                 }
             }
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 19.dp, start = 10.dp, end = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            MetricItem("DOWNLOAD", downloadSpeed, "Mbps")
-            MetricItem("UPLOAD", uploadSpeed, "Mbps")
-            MetricItem("PING", pingValue, "ms")
-        }
-
-        Surface(
-            modifier = Modifier
-                .padding(top = 20.dp)
-                .clip(RoundedCornerShape(22.dp))
-                .clickable(onClick = onOpenServers),
-            shape = RoundedCornerShape(22.dp),
-            color = Color(0xFF151517),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF303034))
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 18.dp, vertical = 11.dp),
-                verticalAlignment = Alignment.CenterVertically
+            Spacer(Modifier.size(10.dp))
+            Surface(
+                modifier = Modifier.size(44.dp).clickable(onClick = onSettings),
+                shape = CircleShape,
+                color = Color(0xFF151517),
+                border = androidx.compose.foundation.BorderStroke(1.dp, AkLine)
             ) {
-                Text("⌖", color = AkMuted, fontSize = 17.sp)
-                Column(modifier = Modifier.padding(start = 10.dp, end = 18.dp)) {
-                    Text(
-                        "ВЫБРАТЬ ЛОКАЦИЮ",
-                        color = AkMuted,
-                        fontSize = 9.sp,
-                        letterSpacing = 1.4.sp
-                    )
-                    Text(
-                        locationLabel,
-                        color = AkText,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 3.dp)
+                androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_settings_24dp),
+                        contentDescription = "Настройки",
+                        tint = AkText,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
-                Icon(
-                    painter = painterResource(R.drawable.ic_chevron_right_24dp),
-                    contentDescription = "Выбрать локацию",
-                    tint = AkMuted,
-                    modifier = Modifier.size(16.dp)
-                )
             }
         }
 
