@@ -88,11 +88,8 @@ fun MainScreen(
 
     var shareTarget by remember { mutableStateOf<Triple<String, ProfileItem, Boolean>?>(null) }
     val removeServer: (String, String) -> Unit = { guid, profileName ->
-        if (confirmRemove) {
-            showRemoveConfirm = ServerDeleteTarget(guid, profileName)
-        } else {
-            onAction(MainAction.RemoveServer(guid))
-        }
+        // Deletion from the location picker always requires an explicit confirmation.
+        showRemoveConfirm = ServerDeleteTarget(guid, profileName)
     }
 
     LaunchedEffect(showServerSheet, uiState.selectedGroupId) {
