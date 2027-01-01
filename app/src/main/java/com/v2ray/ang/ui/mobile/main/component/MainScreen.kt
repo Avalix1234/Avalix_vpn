@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.v2ray.ang.dto.entities.ProfileItem
+import com.v2ray.ang.handler.NotificationManager
 import com.v2ray.ang.ui.mobile.compose.LocalDarkTheme
 import com.v2ray.ang.ui.mobile.compose.QRCodeDialog
 import com.v2ray.ang.ui.mobile.compose.SubscriptionUpdateDialog
@@ -49,11 +50,24 @@ fun MainScreen(
     onNavigate: (MainDestination) -> Unit,
 ) {
     val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
+    val selectedGroupState by remember(uiState.selectedGroupId) {
+        mainViewModel.serverGroupState(uiState.selectedGroupId)
+    }.collectAsStateWithLifecycle()
+    val trafficSpeed by NotificationManager.trafficSpeed.collectAsStateWithLifecycle()
     val groups = uiState.groups
     val isLoading by mainViewModel.isLoading.collectAsStateWithLifecycle()
     val isRunning = uiState.isRunning
     val displayText = mainViewModel.formatStatus(uiState.status)
     val selectedGuid = uiState.selectedGuid
+    val selectedPingMillis = selectedGroupState.rows
+        .firstOrNull { it.guid == selectedGuid }?.testDelayMillis
+    val pingValue = when {
+        selectedPingMillis == null || selectedPingMillis == 0L -> "—"
+        selectedPingMillis < 0L -> "ERR"
+        else -> selectedPingMillis.toString()
+    }
+    val downloadSpeed = String.format(java.util.Locale.US, "%.1f", trafficSpeed.downloadBytesPerSecond / 1_000_000.0)
+    val uploadSpeed = String.format(java.util.Locale.US, "%.1f", trafficSpeed.uploadBytesPerSecond / 1_000_000.0)
     val doubleColumnDisplay = uiState.doubleColumnDisplay
     val confirmRemove = uiState.confirmRemove
     val shareQRCodeBitmap = uiState.shareQRCodeBitmap
@@ -78,6 +92,18 @@ fun MainScreen(
             showRemoveConfirm = ServerDeleteTarget(guid, profileName)
         } else {
             onAction(MainAction.RemoveServer(guid))
+        }
+    }
+
+    LaunchedEffect(showServerSheet, uiState.selectedGroupId) {
+        if (showServerSheet && groups.isNotEmpty()) {
+            mainViewModel.onAction(MainAction.TestRealAllServers)
+        }
+    }
+
+    LaunchedEffect(isRunning, selectedGuid) {
+        if (isRunning && !selectedGuid.isNullOrBlank()) {
+            mainViewModel.testCurrentServerRealPing()
         }
     }
 
@@ -185,6 +211,9 @@ fun MainScreen(
                             ?.takeIf { it.isNotBlank() } ?: "CHOOSE LOCATION",
                         onOpenServers = { showServerSheet = true },
                         onImport = { onAction(MainAction.ImportClipboard) },
+                        downloadSpeed = downloadSpeed,
+                        uploadSpeed = uploadSpeed,
+                        pingValue = pingValue,
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()
