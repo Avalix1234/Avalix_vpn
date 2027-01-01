@@ -192,6 +192,76 @@ fun MainScreen(
         )
         BottomSheetScaffold(
             scaffoldState = scaffoldState,
+            sheetContent = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .fillMaxHeight()
+                ) {
+                    if (groups.isEmpty()) {
+                        androidx.compose.material3.Text(
+                            text = "Серверов пока нет. Нажмите + сверху, чтобы импортировать ключ или подписку.",
+                            color = androidx.compose.ui.graphics.Color(0xFFB0B0B5),
+                            modifier = Modifier.padding(24.dp)
+                        )
+                    } else {
+                        if (groups.size > 1) {
+                            GroupTabBar(
+                                groups = groups,
+                                selectedTabIndex = pagerState.currentPage.coerceIn(0, groups.lastIndex),
+                                mainViewModel = mainViewModel,
+                                onTabClick = { targetIndex ->
+                                    scope.launch {
+                                        pagerState.navigateToPageOptimized(
+                                            targetPage = targetIndex,
+                                            animateAdjacentPage = true
+                                        )
+                                    }
+                                }
+                            )
+                        }
+                        HorizontalPager(
+                            state = pagerState,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f),
+                            userScrollEnabled = true,
+                            beyondViewportPageCount = 1,
+                            key = { page -> groups.getOrNull(page)?.id ?: "group-page-$page" }
+                        ) { page ->
+                            val group = groups.getOrNull(page) ?: return@HorizontalPager
+                            GroupPagerPage(
+                                groupId = group.id,
+                                mainViewModel = mainViewModel,
+                                selectedGuid = selectedGuid,
+                                locateTarget = uiState.locateTarget,
+                                doubleColumnDisplay = doubleColumnDisplay,
+                                searchQuery = searchQuery,
+                                onSelectServer = { guid ->
+                                    onAction(MainAction.SelectServer(guid))
+                                    scope.launch { bottomSheetState.partialExpand() }
+                                },
+                                onEditServer = { guid, profile ->
+                                    onAction(MainAction.EditServer(guid, profile))
+                                },
+                                onShareServer = { guid, profile ->
+                                    shareTarget = Triple(guid, profile, false)
+                                },
+                                onMoreServer = { guid, profile ->
+                                    shareTarget = Triple(guid, profile, true)
+                                },
+                                onRemoveServer = removeServer,
+                                contentPadding = PaddingValues(
+                                    start = 0.dp,
+                                    top = 0.dp,
+                                    end = 0.dp,
+                                    bottom = 16.dp
+                                )
+                            )
+                        }
+                    }
+                }
+            },
             sheetPeekHeight = 226.dp,
             sheetSwipeEnabled = true,
             sheetContainerColor = androidx.compose.ui.graphics.Color(0xFF141416),
