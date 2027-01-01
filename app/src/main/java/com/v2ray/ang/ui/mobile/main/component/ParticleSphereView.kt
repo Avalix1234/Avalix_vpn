@@ -47,36 +47,33 @@ fun ParticleSphereView(
 }
 
 private fun DrawScope.drawParticleSphere(rotation: Float, brightness: Float, breathing: Float) {
-    // Fibonacci distribution avoids the visible horizontal latitude bands of a
-    // latitude/longitude grid and gives the sphere a more natural particle field.
-    val pointCount = 520
-    val goldenAngle = PI * (3.0 - sqrt(5.0))
-    val radius = size.minDimension * 0.405f * breathing
+    // Layered spiral rings create the soft, deep vortex shown in the AK reference.
+    // The deterministic distribution keeps the particle field stable between frames.
+    val pointCount = 1450
     val center = Offset(size.width / 2f, size.height / 2f)
-    val cosRotation = cos(rotation.toDouble())
-    val sinRotation = sin(rotation.toDouble())
+    val maxRadius = size.minDimension * 0.455f * breathing
+    val spin = rotation.toDouble()
+    val golden = PI * (3.0 - sqrt(5.0))
 
     for (index in 0 until pointCount) {
-        val y3 = 1.0 - 2.0 * (index + 0.5) / pointCount
-        val ringRadius = sqrt((1.0 - y3 * y3).coerceAtLeast(0.0))
-        val angle = goldenAngle * index
-        val x0 = ringRadius * cos(angle)
-        val z0 = ringRadius * sin(angle)
+        val t = (index + 0.5) / pointCount.toDouble()
+        val band = (index % 7) / 6.0
+        val jitter = sin(index * 12.9898) * 0.045
+        val radialWave = 0.58 + 0.23 * sin(t * PI * 11.0 + spin * 1.4 + band * 1.7)
+        val radiusRatio = (radialWave + jitter + (t - 0.5) * 0.10).coerceIn(0.10, 0.98)
+        val angle = index * golden + spin * (0.32 + t * 0.88) + sin(t * PI * 4.0) * 0.55
+        val xNorm = cos(angle) * radiusRatio
+        val yNorm = sin(angle) * radiusRatio * (0.72 + 0.18 * cos(angle * 2.0))
+        val depth = (0.5 + 0.5 * sin(angle * 1.7 + t * 18.0)).toFloat()
+        val x = center.x + (xNorm * maxRadius).toFloat()
+        val y = center.y + (yNorm * maxRadius).toFloat()
+        val edgeFade = (1.0 - radiusRatio * 0.38).toFloat()
+        val alpha = ((0.12f + depth * 0.48f) * edgeFade * brightness).coerceIn(0.035f, 0.78f)
+        val dotRadius = (0.45f + depth * 0.95f) * (size.minDimension / 292f)
 
-        // Rotate around the vertical axis and add a slight perspective projection.
-        val x3 = x0 * cosRotation + z0 * sinRotation
-        val z3 = -x0 * sinRotation + z0 * cosRotation
-        val depth = ((z3 + 1.0) / 2.0).toFloat()
-        val perspective = 0.88f + depth * 0.16f
-        val x = center.x + (x3.toFloat() * radius * perspective)
-        val y = center.y + (y3.toFloat() * radius * perspective)
-        val alpha = ((0.20f + depth * 0.72f) * brightness).coerceIn(0.08f, 0.96f)
-        val dotRadius = (0.85f + depth * 1.25f) * (size.minDimension / 184f)
-
-        // A faint halo gives the brighter foreground particles a restrained glow.
         drawCircle(
-            color = Color.White.copy(alpha = alpha * 0.12f),
-            radius = dotRadius * 2.3f,
+            color = Color.White.copy(alpha = alpha * 0.10f),
+            radius = dotRadius * 3.2f,
             center = Offset(x, y)
         )
         drawCircle(
