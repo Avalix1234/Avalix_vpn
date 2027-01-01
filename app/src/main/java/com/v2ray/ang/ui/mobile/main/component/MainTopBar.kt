@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
@@ -80,6 +83,7 @@ fun MainTopBar(
         modifier = Modifier
             .fillMaxWidth()
             .background(Color(0xFF0A0A0A))
+            .windowInsetsPadding(WindowInsets.statusBars)
             .padding(horizontal = 18.dp, vertical = 10.dp)
     ) {
         Row(
