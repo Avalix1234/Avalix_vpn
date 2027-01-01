@@ -144,6 +144,46 @@ fun MainConnectionHero(
             MetricItem("PING", "—", "ms")
         }
 
+        Surface(
+            modifier = Modifier
+                .padding(top = 20.dp)
+                .clip(RoundedCornerShape(22.dp))
+                .clickable(onClick = onOpenServers),
+            shape = RoundedCornerShape(22.dp),
+            color = Color(0xFF151517),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF303034))
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("⌖", color = AkMuted, fontSize = 17.sp)
+                Column(modifier = Modifier.padding(start = 10.dp, end = 18.dp)) {
+                    Text(
+                        "ВЫБРАТЬ ЛОКАЦИЮ",
+                        color = AkMuted,
+                        fontSize = 9.sp,
+                        letterSpacing = 1.4.sp
+                    )
+                    Text(
+                        locationLabel,
+                        color = AkText,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 3.dp)
+                    )
+                }
+                Icon(
+                    painter = painterResource(R.drawable.ic_chevron_right_24dp),
+                    contentDescription = "Выбрать локацию",
+                    tint = AkMuted,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
+
         Spacer(Modifier.weight(1f, fill = true))
 
         ParticleSphereView(
