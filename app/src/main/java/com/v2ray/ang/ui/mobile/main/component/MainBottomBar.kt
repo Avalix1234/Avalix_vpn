@@ -1,5 +1,8 @@
 package com.v2ray.ang.ui.mobile.main.component
 
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -38,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -65,7 +69,7 @@ fun MainConnectionHero(
     uploadSpeed: String = "—",
     pingValue: String = "—"
 ) {
-    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val context = LocalContext.current
     val sphereInteraction = remember { MutableInteractionSource() }
     val spherePressed by sphereInteraction.collectIsPressedAsState()
     val sphereScale by animateFloatAsState(
@@ -172,9 +176,15 @@ fun MainConnectionHero(
                     interactionSource = sphereInteraction,
                     indication = null
                 ) {
-                    haptics.performHapticFeedback(
-                        androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress
-                    )
+                    val vibrator = context.getSystemService(Vibrator::class.java)
+                    if (vibrator?.hasVibrator() == true) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            vibrator.vibrate(VibrationEffect.createOneShot(45L, VibrationEffect.DEFAULT_AMPLITUDE))
+                        } else {
+                            @Suppress("DEPRECATION")
+                            vibrator.vibrate(45L)
+                        }
+                    }
                     onToggle()
                 },
             diameter = 250.dp
