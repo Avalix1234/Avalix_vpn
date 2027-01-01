@@ -11,6 +11,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.rememberDrawerState
@@ -61,6 +62,7 @@ fun MainScreen(
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     var showSearch by rememberSaveable { mutableStateOf(false) }
+    var showServerSheet by rememberSaveable { mutableStateOf(false) }
     val searchQuery = uiState.searchQuery
     var showDelAllConfirm by remember { mutableStateOf(false) }
     var showDelDuplicateConfirm by remember { mutableStateOf(false) }
@@ -94,8 +96,6 @@ fun MainScreen(
     }
 
     val latestGroups by rememberUpdatedState(groups)
-    // Height of the floating connection bar, so the server lists can scroll clear of it.
-    var bottomBarHeightPx by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.settledPage }
@@ -198,77 +198,115 @@ fun MainScreen(
             val bottomBarHeight = with(LocalDensity.current) { bottomBarHeightPx.toDp() }
 
             Box(Modifier.fillMaxSize()) {
-                if (groups.isNotEmpty()) {
-                    Column(
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .padding(horizontal = 18.dp, vertical = 8.dp)
+                ) {
+                    MainConnectionHero(
+                        displayText = displayText,
+                        isRunning = isRunning,
+                        subtitle = if (isRunning) {
+                            groups.firstOrNull { it.id == uiState.selectedGroupId }?.remarks.orEmpty()
+                        } else {
+                            "Нажмите на сферу, чтобы подключиться"
+                        },
+                        onToggle = { onAction(MainAction.ToggleService) },
                         modifier = Modifier
-                            .fillMaxSize()
-                            // No bottom padding: the lists run behind the floating connection bar.
-                            .padding(
-                                start = innerPadding.calculateStartPadding(layoutDirection),
-                                top = innerPadding.calculateTopPadding(),
-                                end = innerPadding.calculateEndPadding(layoutDirection)
-                            )
-                    ) {
-                        if (groups.size > 1) {
-                            GroupTabBar(
-                                groups = groups,
-                                selectedTabIndex = pagerState.currentPage.coerceIn(0, groups.lastIndex),
-                                mainViewModel = mainViewModel,
-                                onTabClick = { targetIndex ->
-                                    scope.launch {
-                                        pagerState.navigateToPageOptimized(
-                                            targetPage = targetIndex,
-                                            animateAdjacentPage = true
-                                        )
-                                    }
-                                }
+                            .weight(1f)
+                            .fillMaxWidth()
+                    )
+                    MainBottomBar(
+                        serverLabel = groups.firstOrNull { it.id == uiState.selectedGroupId }?.remarks
+                            ?.takeIf { it.isNotBlank() } ?: "Выберите сервер или добавьте подписку",
+                        onOpenServers = { showServerSheet = true },
+                        onNavigate = onNavigate,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                }
+
+                if (showServerSheet) {
+                    ModalBottomSheet(
+                        onDismissRequest = { showServerSheet = false },
+                        containerColor = androidx.compose.ui.graphics.Color(0xFF141416),
+                        contentColor = androidx.compose.ui.graphics.Color(0xFFF4F4F5),
+                        dragHandle = {
+                            androidx.compose.material3.BottomSheetDefaults.DragHandle(
+                                color = androidx.compose.ui.graphics.Color(0xFF77777C)
                             )
                         }
-
-                        HorizontalPager(
-                            state = pagerState,
-                            modifier = Modifier.fillMaxSize(),
-                            userScrollEnabled = true,
-                            beyondViewportPageCount = 1,
-                            key = { page -> groups.getOrNull(page)?.id ?: "group-page-$page" }
-                        ) { page ->
-                            val group = groups.getOrNull(page) ?: return@HorizontalPager
-
-                            GroupPagerPage(
-                                groupId = group.id,
-                                mainViewModel = mainViewModel,
-                                selectedGuid = selectedGuid,
-                                locateTarget = uiState.locateTarget,
-                                doubleColumnDisplay = doubleColumnDisplay,
-                                searchQuery = searchQuery,
-                                onSelectServer = { guid -> onAction(MainAction.SelectServer(guid)) },
-                                onEditServer = { guid, profile -> onAction(MainAction.EditServer(guid, profile)) },
-                                onShareServer = { guid, profile ->
-                                    shareTarget = Triple(guid, profile, false)
-                                },
-                                onMoreServer = { guid, profile ->
-                                    shareTarget = Triple(guid, profile, true)
-                                },
-                                onRemoveServer = removeServer,
-                                contentPadding = PaddingValues(
-                                    start = 0.dp,
-                                    top = 0.dp,
-                                    end = 0.dp,
-                                    bottom = bottomBarHeight + 8.dp
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 260.dp, max = 620.dp)
+                        ) {
+                            if (groups.isEmpty()) {
+                                androidx.compose.material3.Text(
+                                    text = "Серверов пока нет. Нажмите + сверху, чтобы импортировать ключ или подписку.",
+                                    color = androidx.compose.ui.graphics.Color(0xFFB0B0B5),
+                                    modifier = Modifier.padding(24.dp)
                                 )
-                            )
+                            } else {
+                                if (groups.size > 1) {
+                                    GroupTabBar(
+                                        groups = groups,
+                                        selectedTabIndex = pagerState.currentPage.coerceIn(0, groups.lastIndex),
+                                        mainViewModel = mainViewModel,
+                                        onTabClick = { targetIndex ->
+                                            scope.launch {
+                                                pagerState.navigateToPageOptimized(
+                                                    targetPage = targetIndex,
+                                                    animateAdjacentPage = true
+                                                )
+                                            }
+                                        }
+                                    )
+                                }
+                                HorizontalPager(
+                                    state = pagerState,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .weight(1f),
+                                    userScrollEnabled = true,
+                                    beyondViewportPageCount = 1,
+                                    key = { page -> groups.getOrNull(page)?.id ?: "group-page-$page" }
+                                ) { page ->
+                                    val group = groups.getOrNull(page) ?: return@HorizontalPager
+                                    GroupPagerPage(
+                                        groupId = group.id,
+                                        mainViewModel = mainViewModel,
+                                        selectedGuid = selectedGuid,
+                                        locateTarget = uiState.locateTarget,
+                                        doubleColumnDisplay = doubleColumnDisplay,
+                                        searchQuery = searchQuery,
+                                        onSelectServer = { guid ->
+                                            onAction(MainAction.SelectServer(guid))
+                                            showServerSheet = false
+                                        },
+                                        onEditServer = { guid, profile ->
+                                            onAction(MainAction.EditServer(guid, profile))
+                                        },
+                                        onShareServer = { guid, profile ->
+                                            shareTarget = Triple(guid, profile, false)
+                                        },
+                                        onMoreServer = { guid, profile ->
+                                            shareTarget = Triple(guid, profile, true)
+                                        },
+                                        onRemoveServer = removeServer,
+                                        contentPadding = PaddingValues(
+                                            start = 0.dp,
+                                            top = 0.dp,
+                                            end = 0.dp,
+                                            bottom = 16.dp
+                                        )
+                                    )
+                                }
+                            }
                         }
                     }
                 }
-                MainBottomBar(
-                    displayText = displayText,
-                    isRunning = isRunning,
-                    isDarkTheme = isDarkTheme,
-                    onAction = onAction,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .onSizeChanged { bottomBarHeightPx = it.height }
-                )
             }
         }
     }
