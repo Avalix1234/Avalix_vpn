@@ -189,7 +189,7 @@ fun MainConnectionHero(
         ParticleSphereView(
             connected = isRunning,
             modifier = Modifier
-                .size(316.dp)
+                .size(250.dp)
                 .clip(CircleShape)
                 .clickable {
                     haptics.performHapticFeedback(
@@ -197,7 +197,7 @@ fun MainConnectionHero(
                     )
                     onToggle()
                 },
-            diameter = 316.dp
+            diameter = 250.dp
         )
 
         Spacer(Modifier.weight(1f, fill = true))
