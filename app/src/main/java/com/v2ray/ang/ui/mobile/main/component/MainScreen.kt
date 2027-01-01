@@ -1,6 +1,5 @@
 package com.v2ray.ang.ui.mobile.main.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -8,18 +7,16 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.BottomSheetScaffold
-import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetScaffoldState
-import androidx.compose.material3.rememberStandardBottomSheetState
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -79,6 +76,7 @@ fun MainScreen(
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     var showSearch by rememberSaveable { mutableStateOf(false) }
+    var showServerSheet by rememberSaveable { mutableStateOf(false) }
     val searchQuery = uiState.searchQuery
     var showDelAllConfirm by remember { mutableStateOf(false) }
     var showDelDuplicateConfirm by remember { mutableStateOf(false) }
@@ -94,8 +92,10 @@ fun MainScreen(
         showRemoveConfirm = ServerDeleteTarget(guid, profileName)
     }
 
-    LaunchedEffect(groups, uiState.selectedGroupId) {
-        if (groups.isNotEmpty()) mainViewModel.onAction(MainAction.TestRealAllServers)
+    LaunchedEffect(showServerSheet, uiState.selectedGroupId) {
+        if (showServerSheet && groups.isNotEmpty()) {
+            mainViewModel.onAction(MainAction.TestRealAllServers)
+        }
     }
 
     LaunchedEffect(isRunning, selectedGuid) {
@@ -183,113 +183,128 @@ fun MainScreen(
             )
         }
     ) {
-        val bottomSheetState = rememberStandardBottomSheetState(
-            initialValue = SheetValue.PartiallyExpanded,
-            skipHiddenState = true
-        )
-        val scaffoldState = rememberBottomSheetScaffoldState(
-            bottomSheetState = bottomSheetState
-        )
-        BottomSheetScaffold(
-            scaffoldState = scaffoldState,
-            sheetContent = {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .fillMaxHeight()
-                ) {
-                    if (groups.isEmpty()) {
-                        androidx.compose.material3.Text(
-                            text = "Серверов пока нет. Нажмите + сверху, чтобы импортировать ключ или подписку.",
-                            color = androidx.compose.ui.graphics.Color(0xFFB0B0B5),
-                            modifier = Modifier.padding(24.dp)
-                        )
-                    } else {
-                        if (groups.size > 1) {
-                            GroupTabBar(
-                                groups = groups,
-                                selectedTabIndex = pagerState.currentPage.coerceIn(0, groups.lastIndex),
-                                mainViewModel = mainViewModel,
-                                onTabClick = { targetIndex ->
-                                    scope.launch {
-                                        pagerState.navigateToPageOptimized(
-                                            targetPage = targetIndex,
-                                            animateAdjacentPage = true
-                                        )
-                                    }
-                                }
-                            )
-                        }
-                        HorizontalPager(
-                            state = pagerState,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f),
-                            userScrollEnabled = true,
-                            beyondViewportPageCount = 1,
-                            key = { page -> groups.getOrNull(page)?.id ?: "group-page-$page" }
-                        ) { page ->
-                            val group = groups.getOrNull(page) ?: return@HorizontalPager
-                            GroupPagerPage(
-                                groupId = group.id,
-                                mainViewModel = mainViewModel,
-                                selectedGuid = selectedGuid,
-                                locateTarget = uiState.locateTarget,
-                                doubleColumnDisplay = doubleColumnDisplay,
-                                searchQuery = searchQuery,
-                                onSelectServer = { guid ->
-                                    onAction(MainAction.SelectServer(guid))
-                                    scope.launch { bottomSheetState.partialExpand() }
-                                },
-                                onEditServer = { guid, profile ->
-                                    onAction(MainAction.EditServer(guid, profile))
-                                },
-                                onShareServer = { guid, profile ->
-                                    shareTarget = Triple(guid, profile, false)
-                                },
-                                onMoreServer = { guid, profile ->
-                                    shareTarget = Triple(guid, profile, true)
-                                },
-                                onRemoveServer = removeServer,
-                                contentPadding = PaddingValues(
-                                    start = 0.dp,
-                                    top = 0.dp,
-                                    end = 0.dp,
-                                    bottom = 16.dp
-                                )
-                            )
-                        }
-                    }
-                }
-            },
-            sheetPeekHeight = 226.dp,
-            sheetSwipeEnabled = true,
-            containerColor = androidx.compose.ui.graphics.Color.Black,
-            sheetContainerColor = androidx.compose.ui.graphics.Color(0xFF141416),
-            sheetContentColor = androidx.compose.ui.graphics.Color(0xFFF4F4F5),
-            sheetDragHandle = {
-                BottomSheetDefaults.DragHandle(
-                    color = androidx.compose.ui.graphics.Color(0xFF77777C)
-                )
-            },
+        Scaffold(
+            contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
+            topBar = {},
+            floatingActionButton = {},
         ) { innerPadding ->
-            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black)) {
-                MainConnectionHero(
-                    displayText = displayText,
-                    isRunning = isRunning,
-                    subtitle = if (isRunning) {
-                        groups.firstOrNull { it.id == uiState.selectedGroupId }?.remarks.orEmpty()
-                    } else {
-                        "Нажмите на сферу, чтобы подключиться"
-                    },
-                    onToggle = { onAction(MainAction.ToggleService) },
-                    onImport = onAction,
-                    onSettings = { onNavigate(MainDestination.Settings) },
+            Box(Modifier.fillMaxSize()) {
+                Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding)
                         .padding(horizontal = 18.dp, vertical = 8.dp)
-                )
+                ) {
+                    MainConnectionHero(
+                        displayText = displayText,
+                        isRunning = isRunning,
+                        subtitle = if (isRunning) {
+                            groups.firstOrNull { it.id == uiState.selectedGroupId }?.remarks.orEmpty()
+                        } else {
+                            "Нажмите на сферу, чтобы подключиться"
+                        },
+                        onToggle = { onAction(MainAction.ToggleService) },
+                        locationLabel = groups.firstOrNull { it.id == uiState.selectedGroupId }?.remarks
+                            ?.takeIf { it.isNotBlank() } ?: "CHOOSE LOCATION",
+                        onOpenServers = { showServerSheet = true },
+                        onImport = { onAction(MainAction.ImportClipboard) },
+                        downloadSpeed = downloadSpeed,
+                        uploadSpeed = uploadSpeed,
+                        pingValue = pingValue,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                    )
+                    MainBottomBar(
+                        serverLabel = groups.firstOrNull { it.id == uiState.selectedGroupId }?.remarks
+                            ?.takeIf { it.isNotBlank() } ?: "Выберите сервер или добавьте подписку",
+                        onOpenServers = { showServerSheet = true },
+                        onNavigate = onNavigate,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                }
+
+                if (showServerSheet) {
+                    ModalBottomSheet(
+                        onDismissRequest = { showServerSheet = false },
+                        containerColor = androidx.compose.ui.graphics.Color(0xFF141416),
+                        contentColor = androidx.compose.ui.graphics.Color(0xFFF4F4F5),
+                        dragHandle = {
+                            androidx.compose.material3.BottomSheetDefaults.DragHandle(
+                                color = androidx.compose.ui.graphics.Color(0xFF77777C)
+                            )
+                        }
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 260.dp, max = 620.dp)
+                        ) {
+                            if (groups.isEmpty()) {
+                                androidx.compose.material3.Text(
+                                    text = "Серверов пока нет. Нажмите + сверху, чтобы импортировать ключ или подписку.",
+                                    color = androidx.compose.ui.graphics.Color(0xFFB0B0B5),
+                                    modifier = Modifier.padding(24.dp)
+                                )
+                            } else {
+                                if (groups.size > 1) {
+                                    GroupTabBar(
+                                        groups = groups,
+                                        selectedTabIndex = pagerState.currentPage.coerceIn(0, groups.lastIndex),
+                                        mainViewModel = mainViewModel,
+                                        onTabClick = { targetIndex ->
+                                            scope.launch {
+                                                pagerState.navigateToPageOptimized(
+                                                    targetPage = targetIndex,
+                                                    animateAdjacentPage = true
+                                                )
+                                            }
+                                        }
+                                    )
+                                }
+                                HorizontalPager(
+                                    state = pagerState,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .weight(1f),
+                                    userScrollEnabled = true,
+                                    beyondViewportPageCount = 1,
+                                    key = { page -> groups.getOrNull(page)?.id ?: "group-page-$page" }
+                                ) { page ->
+                                    val group = groups.getOrNull(page) ?: return@HorizontalPager
+                                    GroupPagerPage(
+                                        groupId = group.id,
+                                        mainViewModel = mainViewModel,
+                                        selectedGuid = selectedGuid,
+                                        locateTarget = uiState.locateTarget,
+                                        doubleColumnDisplay = doubleColumnDisplay,
+                                        searchQuery = searchQuery,
+                                        onSelectServer = { guid ->
+                                            onAction(MainAction.SelectServer(guid))
+                                            showServerSheet = false
+                                        },
+                                        onEditServer = { guid, profile ->
+                                            onAction(MainAction.EditServer(guid, profile))
+                                        },
+                                        onShareServer = { guid, profile ->
+                                            shareTarget = Triple(guid, profile, false)
+                                        },
+                                        onMoreServer = { guid, profile ->
+                                            shareTarget = Triple(guid, profile, true)
+                                        },
+                                        onRemoveServer = removeServer,
+                                        contentPadding = PaddingValues(
+                                            start = 0.dp,
+                                            top = 0.dp,
+                                            end = 0.dp,
+                                            bottom = 16.dp
+                                        )
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
