@@ -283,7 +283,7 @@ fun MainScreen(
                         "Нажмите на сферу, чтобы подключиться"
                     },
                     onToggle = { onAction(MainAction.ToggleService) },
-                    onImport = { onAction(MainAction.ImportClipboard) },
+                    onImport = onAction,
                     onSettings = { onNavigate(MainDestination.Settings) },
                     modifier = Modifier
                         .fillMaxSize()
