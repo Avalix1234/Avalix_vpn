@@ -47,33 +47,46 @@ fun ParticleSphereView(
 }
 
 private fun DrawScope.drawParticleSphere(rotation: Float, brightness: Float, breathing: Float) {
-    // Layered spiral rings create the soft, deep vortex shown in the AK reference.
-    // The deterministic distribution keeps the particle field stable between frames.
-    val pointCount = 1450
+    // A soft particle torus: the open centre and uneven cloud thickness recreate
+    // the floating vortex in the visual reference rather than a latitude sphere.
+    val pointCount = 2200
     val center = Offset(size.width / 2f, size.height / 2f)
-    val maxRadius = size.minDimension * 0.455f * breathing
+    val scale = size.minDimension * 0.43f * breathing
     val spin = rotation.toDouble()
-    val golden = PI * (3.0 - sqrt(5.0))
+    val tilt = -0.34
+    val cosTilt = cos(tilt)
+    val sinTilt = sin(tilt)
 
     for (index in 0 until pointCount) {
-        val t = (index + 0.5) / pointCount.toDouble()
-        val band = (index % 7) / 6.0
-        val jitter = sin(index * 12.9898) * 0.045
-        val radialWave = 0.58 + 0.23 * sin(t * PI * 11.0 + spin * 1.4 + band * 1.7)
-        val radiusRatio = (radialWave + jitter + (t - 0.5) * 0.10).coerceIn(0.10, 0.98)
-        val angle = index * golden + spin * (0.32 + t * 0.88) + sin(t * PI * 4.0) * 0.55
-        val xNorm = cos(angle) * radiusRatio
-        val yNorm = sin(angle) * radiusRatio * (0.72 + 0.18 * cos(angle * 2.0))
-        val depth = (0.5 + 0.5 * sin(angle * 1.7 + t * 18.0)).toFloat()
-        val x = center.x + (xNorm * maxRadius).toFloat()
-        val y = center.y + (yNorm * maxRadius).toFloat()
-        val edgeFade = (1.0 - radiusRatio * 0.38).toFloat()
-        val alpha = ((0.12f + depth * 0.48f) * edgeFade * brightness).coerceIn(0.035f, 0.78f)
-        val dotRadius = (0.45f + depth * 0.95f) * (size.minDimension / 292f)
+        val seed = index.toDouble()
+        val around = seed * 2.399963229728653 + spin * (0.34 + (index % 13) * 0.003)
+        val tube = seed * 1.618033988749895 + sin(seed * 0.071) * 0.34
+        val noiseA = sin(seed * 12.9898) * 0.5 + 0.5
+        val noiseB = sin(seed * 78.233 + 1.7) * 0.5 + 0.5
+
+        // Concentrate most particles on a thick ring, with wispy outer strands.
+        val majorRadius = 0.47 + (noiseA - 0.5) * 0.055
+        val tubeRadius = 0.105 + noiseB * 0.105
+        val local = majorRadius + tubeRadius * cos(tube)
+        val x0 = local * cos(around)
+        val z0 = local * sin(around)
+        val y0 = tubeRadius * sin(tube) * 0.78 + (noiseA - 0.5) * 0.10
+
+        val yTilted = y0 * cosTilt - z0 * sinTilt
+        val zTilted = y0 * sinTilt + z0 * cosTilt
+        val depth = ((zTilted + 0.72) / 1.55).coerceIn(0.0, 1.0)
+        val perspective = 0.91 + depth * 0.17
+        val x = center.x + (x0 * scale * perspective).toFloat()
+        val y = center.y + (yTilted * scale * perspective).toFloat()
+
+        val wispy = (0.62 + noiseA * 0.38).toFloat()
+        val alpha = ((0.055 + depth * 0.43) * wispy * brightness).toFloat()
+            .coerceIn(0.025f, 0.72f)
+        val dotRadius = (0.38f + depth.toFloat() * 0.78f) * (size.minDimension / 300f)
 
         drawCircle(
-            color = Color.White.copy(alpha = alpha * 0.10f),
-            radius = dotRadius * 3.2f,
+            color = Color.White.copy(alpha = alpha * 0.13f),
+            radius = dotRadius * 3.8f,
             center = Offset(x, y)
         )
         drawCircle(
