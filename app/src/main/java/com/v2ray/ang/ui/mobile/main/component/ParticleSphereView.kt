@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -44,12 +45,19 @@ fun ParticleSphereView(
     )
 
     Canvas(modifier = modifier.size(diameter)) {
-        drawParticleSphere(rotation, if (connected) 0.52f else 0.40f, breathing)
+        val particleColor = if (connected) Color(0xFFBDA9E8) else Color.White
+        val brightness = if (connected) 0.48f else 0.40f
+        drawParticleSphere(rotation, brightness, breathing, particleColor)
     }
 }
 
 /** Uniform Fibonacci point distribution on a true 3D spherical shell. */
-private fun DrawScope.drawParticleSphere(rotation: Float, brightness: Float, breathing: Float) {
+private fun DrawScope.drawParticleSphere(
+    rotation: Float,
+    brightness: Float,
+    breathing: Float,
+    particleColor: Color
+) {
     val pointCount = 1850
     val center = Offset(size.width / 2f, size.height / 2f)
     val radius = size.minDimension * 0.465f * breathing
@@ -77,12 +85,12 @@ private fun DrawScope.drawParticleSphere(rotation: Float, brightness: Float, bre
         val dotRadius = (0.58f + depth.toFloat() * 0.38f) * (size.minDimension / 316f)
 
         drawCircle(
-            color = Color.White.copy(alpha = alpha * 0.045f),
+            color = particleColor.copy(alpha = alpha * 0.045f),
             radius = dotRadius * 2.2f,
             center = Offset(x, yPos)
         )
         drawCircle(
-            color = Color.White.copy(alpha = alpha),
+            color = particleColor.copy(alpha = alpha),
             radius = dotRadius,
             center = Offset(x, yPos)
         )
