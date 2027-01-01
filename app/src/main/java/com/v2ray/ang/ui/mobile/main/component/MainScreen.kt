@@ -213,6 +213,7 @@ fun MainScreen(
                         locationLabel = groups.firstOrNull { it.id == uiState.selectedGroupId }?.remarks
                             ?.takeIf { it.isNotBlank() } ?: "CHOOSE LOCATION",
                         onOpenServers = { showServerSheet = true },
+                        onImport = { onAction(MainAction.ImportClipboard) },
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()
